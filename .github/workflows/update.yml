@@ -1,0 +1,51 @@
+name: 更新数据并发布
+
+on:
+  schedule:
+    # 美股交易时段（UTC 13:00-21:59，周一到周五）每 30 分钟一次
+    - cron: "*/30 13-21 * * 1-5"
+    # 收盘后存一次快照（提交到仓库，也让定时任务不会因为 60 天无活动被 GitHub 自动停用）
+    - cron: "30 22 * * 1-5"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 抓取行情、计算分数
+        run: node fetch.mjs
+
+      - name: 收盘快照提交到仓库
+        if: github.event.schedule == '30 22 * * 1-5' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json
+          git diff --cached --quiet || (git commit -m "data: $(date -u +%F) 收盘快照" && git push)
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

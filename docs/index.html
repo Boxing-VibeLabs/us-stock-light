@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="美股红绿灯">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>美股红绿灯</title>
+<style>
+:root{
+  --bg:#16181d; --card:#22252c; --card2:#2b2f37; --line:#343943;
+  --text:#f2f3f5; --sub:#a2a7b0; --faint:#737985;
+  --green:#4cc36a; --yellow:#f0c53d; --red:#e5534b; --blue:#4f86e8; --purple:#9b6cf0; --orange:#f39c2b;
+  --up:#e5534b; --down:#4cc36a; /* 国内习惯：红涨绿跌 */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 28px);max-width:560px;margin:0 auto}
+h1{font-size:20px;text-align:center;padding:6px 0 12px;letter-spacing:1px}
+.tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.tab{flex:1;border:0;background:transparent;color:var(--sub);font:inherit;font-size:16px;font-weight:600;padding:10px 0;border-radius:9px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
+.tab.on{background:var(--card2);color:var(--text)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.concl{border-left:5px solid var(--yellow)}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:4px 9px;border-radius:6px;color:#fff}
+.concl-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.concl-title b{font-size:20px}
+.muted{color:var(--sub);font-size:14px;line-height:1.6}
+.faint{color:var(--faint);font-size:12px;line-height:1.6}
+.guide{background:var(--card2);border-radius:10px;padding:12px;margin:12px 0 10px;font-weight:700;font-size:15px;line-height:1.7}
+.guide .badge{background:var(--green);margin-right:6px}
+.hero{display:flex;gap:18px;align-items:center}
+.lamp{background:#111317;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.lamp i{width:36px;height:36px;border-radius:50%;background:#2d323b;display:block}
+.lamp i.on-red{background:var(--red);box-shadow:0 0 18px var(--red)}
+.lamp i.on-yellow{background:var(--yellow);box-shadow:0 0 18px var(--yellow)}
+.lamp i.on-green{background:var(--green);box-shadow:0 0 18px var(--green)}
+.big{font-size:64px;font-weight:800;line-height:1}
+.big small{font-size:18px;color:var(--sub);font-weight:400}
+.pill{display:inline-block;font-weight:800;color:#1a1a1a;padding:8px 16px;border-radius:999px;margin:8px 0 6px;font-size:16px}
+.gauge{width:100%;margin-top:6px}
+.zones{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:2px}
+h2{font-size:18px;margin:22px 0 2px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .card{margin-top:10px;padding:13px;display:flex;flex-direction:column}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.ch b{font-size:15px;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.tag.lo{background:#1e3d2a;color:#7fe39c}.tag.mid{background:#43391a;color:#f5d36b}.tag.hi{background:#4a2423;color:#ff8c84}
+.score{font-size:34px;font-weight:800;text-align:right;margin:8px 0 2px}
+.score small{font-size:13px;color:var(--sub);font-weight:400}
+.val{font-size:22px;font-weight:800;margin-top:2px}
+.chg{font-size:13px;font-weight:700}
+.note{background:var(--card2);border-radius:8px;padding:8px;font-size:12.5px;color:#cfd2d8;margin:8px 0 6px;line-height:1.5;flex:1}
+.weights{display:flex;gap:16px;align-items:center}
+.legend{flex:1;font-size:14px}
+.legend div{display:flex;align-items:center;gap:8px;padding:4px 0}
+.legend span:last-child{margin-left:auto;color:var(--sub)}
+ul.read{list-style:none;margin-top:6px}
+ul.read li{position:relative;padding-left:14px;font-size:14.5px;line-height:1.6;margin:4px 0}
+ul.read li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.rh{font-weight:700;font-size:14px;margin-top:10px}
+.foot{text-align:center;margin-top:18px}
+.foot button{background:var(--card2);color:var(--text);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;margin-top:8px}
+#err{display:none;background:#4a2423;color:#ffb3ad;border-radius:10px;padding:12px;margin-top:12px;font-size:14px}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<h1>美股红绿灯</h1>
+<div class="tabs" id="tabs"></div>
+<div id="err"></div>
+<main id="app"><p class="muted" style="text-align:center;padding:40px 0">加载中…</p></main>
+<div class="foot">
+  <div class="faint" id="updated"></div>
+  <button onclick="load(true)">刷新</button>
+  <p class="faint" style="margin-top:12px">数据：Yahoo Finance，交易时段约每 30 分钟更新一次（GitHub 定时任务时间不精确，可能会晚一些）<br>仅供定投节奏参考，不构成投资建议</p>
+</div>
+
+<script>
+const COLORS = { green: "var(--green)", yellow: "var(--yellow)", red: "var(--red)" };
+const HEX = { green: "#4cc36a", yellow: "#f0c53d", red: "#e5534b" };
+let DATA = null;
+let current = (() => { try { return localStorage.getItem("tab") || "spx"; } catch { return "spx"; } })();
+
+const fmt = (n, d = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sign = (n) => (n > 0 ? "+" : "");
+const chgColor = (n) => (n > 0 ? "var(--up)" : n < 0 ? "var(--down)" : "var(--sub)");
+const tagCls = (s) => (s < 35 ? "lo" : s <= 65 ? "mid" : "hi");
+const scoreColor = (s) => (s < 35 ? "var(--blue)" : s <= 65 ? "var(--purple)" : "var(--orange)");
+
+async function load(force) {
+  try {
+    const res = await fetch("data.json?t=" + (force ? Date.now() : Math.floor(Date.now() / 300000)), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    document.getElementById("err").style.display = "none";
+    render();
+  } catch (e) {
+    const el = document.getElementById("err");
+    el.textContent = "数据加载失败：" + e.message + "，请稍后刷新";
+    el.style.display = "block";
+  }
+}
+
+function render() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = DATA.indices.map((i) =>
+    `<button class="tab ${i.key === current ? "on" : ""}" data-k="${i.key}"><span class="dot" style="background:${COLORS[i.light.color]}"></span>${i.name} · ${i.total}</button>`
+  ).join("");
+  tabs.querySelectorAll(".tab").forEach((b) => (b.onclick = () => {
+    current = b.dataset.k; try { localStorage.setItem("tab", current); } catch {}
+    render(); window.scrollTo({ top: 0 });
+  }));
+
+  const idx = DATA.indices.find((i) => i.key === current) || DATA.indices[0];
+  const m = DATA.macro, t = idx.cards.trend, L = idx.light;
+  const driverName = { trend: `「${idx.name}趋势」`, vix: "「VIX恐慌指数」", tnx: "「美债收益率」", dxy: "「美元指数」" }[idx.mainDriver];
+  const driverScore = idx.mainDriver === "trend" ? t.score : m[idx.mainDriver].score;
+  const driverTag = idx.mainDriver === "trend" ? t.tag : m[idx.mainDriver].tag;
+  const driverW = Math.round(DATA.weights[idx.mainDriver] * 100);
+
+  document.getElementById("app").innerHTML = `
+  <section class="card concl" style="border-left-color:${COLORS[L.color]}">
+    <div class="concl-title"><span class="badge" style="background:var(--blue)">今日结论</span><b>位置分 ${idx.total}，${L.name} · ${L.action}</b></div>
+    <p class="muted" style="margin-top:8px">${idx.summary}</p>
+    <div class="guide"><span class="badge">行动指南</span>${idx.guide}</div>
+    <p class="faint">主力读数${driverName}${driverTag}（${driverScore}/100）· 权重 ${driverW}%，对总分影响最大</p>
+  </section>
+
+  <section class="card">
+    <div class="hero">
+      <div class="lamp"><i class="${L.color === "red" ? "on-red" : ""}"></i><i class="${L.color === "yellow" ? "on-yellow" : ""}"></i><i class="${L.color === "green" ? "on-green" : ""}"></i></div>
+      <div>
+        <div class="muted">今日${idx.name}位置分</div>
+        <div class="big" style="color:${COLORS[L.color]}">${idx.total}<small> /100</small></div>
+        <span class="pill" style="background:${COLORS[L.color]}">${L.name} · ${L.action}</span>
+      </div>
+    </div>
+    ${gauge(idx.total)}
+    <div class="zones"><span>0-39 重仓区</span><span>40-70 保持定投</span><span>71-100 警示区</span></div>
+  </section>
+
+  <h2>四大核心指标</h2>
+  <div class="grid">
+    ${card(`${idx.name}趋势`, t.score, t.tag, idx.name, fmt(t.value),
+      `<span class="chg" style="color:${chgColor(t.change)}">${sign(t.change)}${fmt(t.change)} (${sign(t.changePct)}${t.changePct}%)</span>`,
+      t.note, `权重 40% · 200日均线 ${fmt(t.ma200)}`)}
+    ${card("VIX恐慌指数", m.vix.score, m.vix.tag, "VIX 指数", fmt(m.vix.value),
+      `<span class="chg" style="color:${chgColor(m.vix.changePct)}">${sign(m.vix.changePct)}${m.vix.changePct}%</span>`,
+      m.vix.note, `权重 20% · ${m.vix.date}`)}
+    ${card("美债收益率", m.tnx.score, m.tnx.tag, "10年期美债", fmt(m.tnx.value) + "%",
+      `<span class="chg" style="color:${chgColor(m.tnx.change)}">${sign(m.tnx.change)}${fmt(m.tnx.change, 3)}</span>`,
+      m.tnx.note, `权重 20% · ${m.tnx.date}`)}
+    ${card("美元指数", m.dxy.score, m.dxy.tag, "DXY", fmt(m.dxy.value),
+      `<span class="chg" style="color:${chgColor(m.dxy.changePct)}">${sign(m.dxy.changePct)}${m.dxy.changePct}%</span>`,
+      m.dxy.note, `权重 20% · ${m.dxy.date}`)}
+  </div>
+
+  <section class="card">
+    <b style="font-size:17px">近 ${idx.history.length} 个交易日位置分</b>
+    ${historyChart(idx.history)}
+  </section>
+
+  <section class="card">
+    <b style="font-size:17px">今日市场解读</b>
+    ${idx.risks.length ? `<div class="rh" style="color:var(--red)">风险因素：</div><ul class="read" style="color:var(--red)">${idx.risks.map((r) => `<li><span style="color:var(--text)">${r}</span></li>`).join("")}</ul>` : ""}
+    ${idx.chances.length ? `<div class="rh" style="color:var(--green)">有利因素：</div><ul class="read" style="color:var(--green)">${idx.chances.map((r) => `<li><span style="color:var(--text)">${r}</span></li>`).join("")}</ul>` : ""}
+    ${!idx.risks.length && !idx.chances.length ? `<p class="muted" style="margin-top:8px">各项读数都在中性区域，按计划执行即可。</p>` : ""}
+  </section>
+
+  <section class="card">
+    <b style="font-size:17px">权重占比</b>
+    <div class="weights" style="margin-top:10px">
+      ${donut()}
+      <div class="legend">
+        <div><span class="dot" style="background:var(--blue)"></span>${idx.name}趋势<span>40%</span></div>
+        <div><span class="dot" style="background:var(--purple)"></span>VIX恐慌指数<span>20%</span></div>
+        <div><span class="dot" style="background:var(--orange)"></span>美债收益率<span>20%</span></div>
+        <div><span class="dot" style="background:var(--green)"></span>美元指数<span>20%</span></div>
+      </div>
+    </div>
+    <p class="faint" style="margin-top:10px">分数越高 = 越贵/越热/压力越大。趋势：在200日线上每高 1% 加 8 分；VIX：30→0 分，10→100 分；美债：2.5%→0 分，6%→100 分；美元：96→0 分，118→100 分。</p>
+  </section>`;
+
+  const d = new Date(DATA.updatedAt);
+  document.getElementById("updated").textContent = `数据更新于 ${d.toLocaleString("zh-CN", { hour12: false })}（行情日期 ${idx.date}）`;
+}
+
+function card(title, score, tag, label, value, chg, note, foot) {
+  return `<div class="card">
+    <div class="ch"><b>${title}</b><span class="tag ${tagCls(score)}">${tag}</span></div>
+    <div class="score" style="color:${scoreColor(score)}">${score}<small>/100</small></div>
+    <div class="muted" style="font-size:13px">${label}</div>
+    <div class="val">${value}</div>${chg}
+    <div class="note">${note}</div>
+    <div class="faint">${foot}</div>
+  </div>`;
+}
+
+function gauge(v) {
+  const cx = 160, cy = 160, r = 130, w = 22;
+  const pt = (p, rr = r) => { const a = Math.PI * (1 - p / 100); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const arc = (a, b, c) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${c}" stroke-width="${w}" fill="none"/>`; };
+  const [nx, ny] = pt(v, r - 26);
+  const lab = (p, t) => { const [x, y] = pt(p, r + 24); return `<text x="${x}" y="${y + 5}" fill="#c9ccd2" font-size="14" text-anchor="middle">${t}</text>`; };
+  return `<svg class="gauge" viewBox="-16 0 352 185">
+    ${arc(0, 39.5, HEX.green)}${arc(39.5, 70.5, HEX.yellow)}${arc(70.5, 100, HEX.red)}
+    ${lab(0, "0")}${lab(40, "40")}${lab(70, "70")}${lab(100, "100")}
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="9" fill="#fff"/>
+  </svg>`;
+}
+
+function historyChart(h) {
+  if (!h.length) return "";
+  const W = 320, H = 150, pl = 26, pr = 6, pt = 8, pb = 20;
+  const x = (i) => pl + (i / Math.max(1, h.length - 1)) * (W - pl - pr);
+  const y = (s) => pt + (1 - s / 100) * (H - pt - pb);
+  const band = (a, b, c) => `<rect x="${pl}" y="${y(b)}" width="${W - pl - pr}" height="${y(a) - y(b)}" fill="${c}" opacity=".12"/>`;
+  const path = h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.score).toFixed(1)}`).join("");
+  const last = h[h.length - 1];
+  const col = last.score < 40 ? HEX.green : last.score <= 70 ? HEX.yellow : HEX.red;
+  const ticks = [0, 40, 70, 100].map((s) => `<text x="${pl - 5}" y="${y(s) + 4}" fill="#737985" font-size="10" text-anchor="end">${s}</text>`).join("");
+  const dl = (i) => `<text x="${x(i)}" y="${H - 4}" fill="#737985" font-size="10" text-anchor="${i ? "end" : "start"}">${h[i].date.slice(5)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:10px">
+    ${band(0, 40, HEX.green)}${band(40, 70, HEX.yellow)}${band(70, 100, HEX.red)}${ticks}
+    <path d="${path}" fill="none" stroke="#e8eaee" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(h.length - 1)}" cy="${y(last.score)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+    ${dl(0)}${dl(h.length - 1)}
+  </svg>`;
+}
+
+function donut() {
+  const parts = [[40, "#4f86e8"], [20, "#9b6cf0"], [20, "#f39c2b"], [20, "#4cc36a"]];
+  let acc = 0;
+  const C = 2 * Math.PI * 38;
+  const segs = parts.map(([p, c]) => { const s = `<circle r="38" cx="50" cy="50" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${(p / 100) * C} ${C}" stroke-dashoffset="${-(acc / 100) * C}" transform="rotate(-90 50 50)"/>`; acc += p; return s; }).join("");
+  return `<svg viewBox="0 0 100 100" style="width:120px;flex:none">${segs}</svg>`;
+}
+
+load();
+// 回到前台时自动刷新
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
