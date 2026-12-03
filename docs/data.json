@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T01:52:14.381Z",
+ "updatedAt": "2026-12-03T01:55:05.531Z",
  "weights": {
   "trend": 0.4,
   "vix": 0.2,
@@ -26,8 +26,8 @@
   "dxy": {
    "score": 41,
    "tag": "美元中性",
-   "value": 104.92,
-   "changePct": 0.19,
+   "value": 104.93,
+   "changePct": 0.2,
    "date": "2026-12-02",
    "note": "美元处于中性区域"
   }
