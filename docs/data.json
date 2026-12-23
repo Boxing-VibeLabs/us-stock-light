@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T03:26:41.119Z",
+ "updatedAt": "2026-12-23T02:42:44.592Z",
  "weights": {
   "trend": 0.4,
   "vix": 0.2,
@@ -8,27 +8,27 @@
  },
  "macro": {
   "vix": {
-   "score": 65,
+   "score": 63,
    "tag": "情绪中性",
-   "value": 17,
-   "changePct": -2.24,
-   "date": "2026-12-21",
+   "value": 17.35,
+   "changePct": 2.06,
+   "date": "2026-12-22",
    "note": "波动读数处于中性区域"
   },
   "tnx": {
    "score": 72,
    "tag": "利率偏高",
-   "value": 5.01,
-   "change": 0.031,
-   "date": "2026-12-21",
+   "value": 5.011,
+   "change": 0.001,
+   "date": "2026-12-22",
    "note": "长端读数仍处高位，对科技股有压制"
   },
   "dxy": {
-   "score": 47,
+   "score": 46,
    "tag": "美元中性",
-   "value": 106.27,
-   "changePct": -0.02,
-   "date": "2026-12-21",
+   "value": 106.17,
+   "changePct": 0,
+   "date": "2026-12-22",
    "note": "美元处于中性区域"
   }
  },
@@ -37,8 +37,8 @@
    "key": "spx",
    "name": "标普500",
    "symbol": "^GSPC",
-   "date": "2026-12-21",
-   "total": 55,
+   "date": "2026-12-22",
+   "total": 53,
    "light": {
     "color": "yellow",
     "name": "黄灯",
@@ -50,14 +50,14 @@
    "mainDriver": "tnx",
    "cards": {
     "trend": {
-     "score": 46,
+     "score": 43,
      "tag": "趋势中性",
-     "value": 7349.16,
-     "change": 47.83,
-     "changePct": 0.66,
-     "ma200": 7382.46,
-     "distPct": -0.45,
-     "note": "距200日线 -0.45%，价格位于长期均线下方，趋势偏弱"
+     "value": 7318.07,
+     "change": -31.09,
+     "changePct": -0.42,
+     "ma200": 7385.07,
+     "distPct": -0.91,
+     "note": "距200日线 -0.91%，价格位于长期均线下方，趋势偏弱"
     }
    },
    "risks": [
@@ -66,11 +66,6 @@
    ],
    "chances": [],
    "history": [
-    {
-     "date": "2026-07-02",
-     "score": 70,
-     "close": 7483.24
-    },
     {
      "date": "2026-07-06",
      "score": 70,
@@ -665,6 +660,11 @@
      "date": "2026-12-21",
      "score": 55,
      "close": 7349.16
+    },
+    {
+     "date": "2026-12-22",
+     "score": 53,
+     "close": 7318.07
     }
    ]
   },
@@ -672,8 +672,8 @@
    "key": "ndx",
    "name": "纳指100",
    "symbol": "^NDX",
-   "date": "2026-12-21",
-   "total": 53,
+   "date": "2026-12-22",
+   "total": 48,
    "light": {
     "color": "yellow",
     "name": "黄灯",
@@ -682,17 +682,17 @@
    },
    "summary": "读数适中，不贵也不便宜",
    "guide": "黄灯拿住 —— 按原节奏加入即可，不折腾、不临时追加、不中断",
-   "mainDriver": "tnx",
+   "mainDriver": "trend",
    "cards": {
     "trend": {
-     "score": 40,
-     "tag": "趋势中性",
-     "value": 27897.92,
-     "change": 71.16,
-     "changePct": 0.26,
-     "ma200": 28256.14,
-     "distPct": -1.27,
-     "note": "距200日线 -1.27%，价格位于长期均线下方，趋势偏弱"
+     "score": 29,
+     "tag": "趋势偏弱",
+     "value": 27528.26,
+     "change": -369.66,
+     "changePct": -1.33,
+     "ma200": 28268.95,
+     "distPct": -2.62,
+     "note": "距200日线 -2.62%，价格位于长期均线下方，趋势偏弱"
     }
    },
    "risks": [
@@ -701,11 +701,6 @@
    ],
    "chances": [],
    "history": [
-    {
-     "date": "2026-07-02",
-     "score": 70,
-     "close": 29329.21
-    },
     {
      "date": "2026-07-06",
      "score": 70,
@@ -1300,6 +1295,11 @@
      "date": "2026-12-21",
      "score": 53,
      "close": 27897.92
+    },
+    {
+     "date": "2026-12-22",
+     "score": 48,
+     "close": 27528.26
     }
    ]
   }
